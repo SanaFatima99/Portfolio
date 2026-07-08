@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sana Fatima // AI &amp; Cybersecurity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070a09;
+    --bg-panel:#0d1310;
+    --bg-panel-raised:#101815;
+    --line:#1c2621;
+    --green:#39ff9c;
+    --green-dim:#1f9e66;
+    --cyan:#3ad9ff;
+    --magenta:#ff3d7f;
+    --text:#d9f2e4;
+    --text-dim:#7c9088;
+    --text-faint:#3f4f48;
+    --mono:'JetBrains Mono', monospace;
+    --plex:'IBM Plex Mono', monospace;
+    --sans:'Inter', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* scanline / grid backdrop */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(57,255,156,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57,255,156,0.035) 1px, transparent 1px);
+    background-size:42px 42px;
+    pointer-events:none;
+    z-index:0;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+  }
+  body::after{
+    content:'';
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:2;
+    opacity:0.35;
+  }
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--green); color:#000;}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 5vw;
+    background:rgba(7,10,9,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:var(--mono); font-weight:800; font-size:1.05rem;
+    color:var(--green); letter-spacing:0.5px;
+  }
+  .logo span{color:var(--text-dim);}
+  .navlinks{display:flex; gap:2.2rem; font-family:var(--plex); font-size:0.82rem;}
+  .navlinks a{color:var(--text-dim); position:relative; padding:4px 0; transition:color .25s;}
+  .navlinks a::before{content:'0'attr(data-i)' / ';color:var(--green-dim); margin-right:2px;}
+  .navlinks a:hover{color:var(--green); text-shadow:0 0 8px rgba(57,255,156,0.6);}
+  .navstatus{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--plex); font-size:0.75rem; color:var(--green);
+    border:1px solid var(--green-dim); padding:6px 12px; border-radius:2px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .burger{display:none; color:var(--green); font-family:var(--mono); font-size:1.4rem; cursor:pointer; background:none; border:none;}
+
+  section{position:relative; z-index:1; padding:110px 5vw; max-width:1200px; margin:0 auto;}
+  .eyebrow{
+    font-family:var(--plex); font-size:0.78rem; color:var(--green);
+    letter-spacing:2px; text-transform:uppercase; margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:'>'; color:var(--magenta);}
+  h2{font-family:var(--mono); font-size:clamp(1.6rem,3vw,2.3rem); font-weight:700; margin-bottom:2.5rem; color:var(--text);}
+
+  /* ---------- hero / terminal ---------- */
+  .hero{
+    min-height:92vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:60px; padding-bottom:60px;
+  }
+  .term-window{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 0 60px rgba(57,255,156,0.06), inset 0 0 40px rgba(0,0,0,0.4);
+    max-width:760px;
+    overflow:hidden;
+  }
+  .term-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px; background:var(--bg-panel-raised); border-bottom:1px solid var(--line);
+  }
+  .term-bar .tdot{width:11px;height:11px;border-radius:50%;}
+  .term-bar .tdot:nth-child(1){background:#ff5f56;}
+  .term-bar .tdot:nth-child(2){background:#ffbd2e;}
+  .term-bar .tdot:nth-child(3){background:#27c93f;}
+  .term-path{margin-left:12px; font-family:var(--plex); font-size:0.75rem; color:var(--text-dim);}
+  .term-body{padding:26px 28px 32px; font-family:var(--mono);}
+  .term-line{font-size:0.88rem; color:var(--text-dim); margin-bottom:6px;}
+  .term-line .prompt{color:var(--green);}
+  .typed-name{
+    font-size:clamp(2.2rem,6vw,3.6rem); font-weight:800; color:var(--text);
+    margin:14px 0 6px; letter-spacing:1px;
+    border-right:3px solid var(--green);
+    white-space:nowrap; overflow:hidden;
+    animation:typing 1.6s steps(11,end) 0.3s 1 normal both, blink 0.85s step-end infinite;
+    width:11ch;
+  }
+  @keyframes typing{from{width:0;}to{width:11ch;}}
+  @keyframes blink{50%{border-color:transparent;}}
+  .role-line{font-size:1rem; color:var(--cyan); margin-bottom:20px;}
+  .role-line::before{content:'$ role → '; color:var(--text-faint);}
+  .tags{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;}
+  .tag{
+    font-family:var(--plex); font-size:0.72rem; padding:5px 11px;
+    border:1px solid var(--green-dim); border-radius:20px; color:var(--green);
+  }
+  .status-line{
+    margin-top:22px; padding-top:18px; border-top:1px dashed var(--line);
+    font-size:0.82rem; color:var(--text-dim); display:flex; gap:8px; align-items:center;
+  }
+  .status-line .dot{width:6px;height:6px;}
+
+  .hero-cta{display:flex; gap:16px; margin-top:32px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--plex); font-size:0.82rem; padding:12px 22px; border-radius:3px;
+    cursor:pointer; transition:all .25s; letter-spacing:0.5px;
+  }
+  .btn-primary{background:var(--green); color:#04140c; font-weight:600; border:1px solid var(--green);}
+  .btn-primary:hover{box-shadow:0 0 20px rgba(57,255,156,0.55); transform:translateY(-2px);}
+  .btn-ghost{border:1px solid var(--line); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan);}
+
+  /* ---------- about ---------- */
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:50px;}
+  .about-text p{color:var(--text-dim); margin-bottom:16px; font-size:0.98rem;}
+  .about-text strong{color:var(--green);}
+  .info-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:6px; padding:22px 24px;
+  }
+  .info-row{display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-family:var(--plex); font-size:0.82rem;}
+  .info-row:last-child{border-bottom:none;}
+  .info-row span:first-child{color:var(--text-faint);}
+  .info-row span:last-child{color:var(--text);}
+
+  /* ---------- education ---------- */
+  .timeline{border-left:2px solid var(--line); padding-left:34px; display:flex; flex-direction:column; gap:34px;}
+  .tl-item{position:relative;}
+  .tl-item::before{
+    content:''; position:absolute; left:-42px; top:4px; width:12px; height:12px;
+    background:var(--bg); border:2px solid var(--green); border-radius:50%;
+    box-shadow:0 0 10px rgba(57,255,156,0.6);
+  }
+  .tl-year{font-family:var(--plex); color:var(--green); font-size:0.78rem; letter-spacing:1px;}
+  .tl-title{font-family:var(--mono); font-size:1.1rem; margin:6px 0 4px; color:var(--text);}
+  .tl-detail{color:var(--text-dim); font-size:0.9rem;}
+
+  /* ---------- skills ---------- */
+  .skills-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:24px;}
+  .skill-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:6px; padding:22px 24px;
+    transition:border-color .3s;
+  }
+  .skill-card:hover{border-color:var(--green-dim);}
+  .skill-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;}
+  .skill-head h4{font-family:var(--mono); font-size:0.98rem; color:var(--text);}
+  .skill-head span{font-family:var(--plex); font-size:0.72rem; color:var(--green);}
+  .bar-track{height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:12px;}
+  .bar-fill{height:100%; background:linear-gradient(90deg,var(--green-dim),var(--green)); border-radius:3px; box-shadow:0 0 8px rgba(57,255,156,0.5);}
+  .skill-tags{display:flex; flex-wrap:wrap; gap:7px;}
+  .skill-tags span{font-family:var(--plex); font-size:0.68rem; color:var(--text-dim); border:1px solid var(--line); padding:3px 8px; border-radius:3px;}
+
+  /* ---------- projects ---------- */
+  .proj-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px;}
+  .proj-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:6px;
+    padding:24px; position:relative; overflow:hidden; transition:transform .3s, border-color .3s;
+  }
+  .proj-card:hover{transform:translateY(-4px); border-color:var(--cyan);}
+  .proj-status{
+    position:absolute; top:18px; right:18px; font-family:var(--plex); font-size:0.65rem;
+    padding:3px 9px; border-radius:12px; letter-spacing:0.5px;
+  }
+  .status-live{color:var(--green); border:1px solid var(--green-dim);}
+  .status-progress{color:var(--magenta); border:1px solid var(--magenta);}
+  .proj-num{font-family:var(--mono); font-size:0.72rem; color:var(--text-faint); margin-bottom:10px;}
+  .proj-title{font-family:var(--mono); font-size:1.15rem; color:var(--text); margin-bottom:8px;}
+  .proj-desc{color:var(--text-dim); font-size:0.88rem; margin-bottom:16px;}
+  .proj-stack{display:flex; flex-wrap:wrap; gap:8px;}
+  .proj-stack span{font-family:var(--plex); font-size:0.68rem; color:var(--cyan); border:1px solid rgba(58,217,255,0.3); padding:3px 8px; border-radius:3px;}
+
+  /* ---------- experience / certs ---------- */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:50px;}
+  .exp-item{border:1px solid var(--line); border-radius:6px; padding:20px 22px; margin-bottom:16px; background:var(--bg-panel);}
+  .exp-item h4{font-family:var(--mono); color:var(--text); font-size:1rem; margin-bottom:4px;}
+  .exp-item .exp-sub{font-family:var(--plex); font-size:0.75rem; color:var(--green); margin-bottom:8px;}
+  .exp-item p{color:var(--text-dim); font-size:0.85rem;}
+  .cert-item{
+    display:flex; justify-content:space-between; align-items:center;
+    border:1px solid var(--line); border-radius:6px; padding:16px 20px; margin-bottom:12px; background:var(--bg-panel);
+  }
+  .cert-item h5{font-family:var(--mono); font-size:0.9rem; color:var(--text);}
+  .cert-item .cert-org{font-family:var(--plex); font-size:0.72rem; color:var(--text-faint); margin-top:3px;}
+  .badge{font-family:var(--plex); font-size:0.65rem; padding:4px 10px; border-radius:12px;}
+  .badge-done{color:var(--green); border:1px solid var(--green-dim);}
+  .badge-wip{color:var(--magenta); border:1px solid var(--magenta);}
+
+  /* ---------- contact ---------- */
+  .contact-box{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:8px;
+    padding:50px; text-align:center; position:relative; overflow:hidden;
+  }
+  .contact-box h2{margin-bottom:14px;}
+  .contact-box p{color:var(--text-dim); margin-bottom:28px; max-width:480px; margin-left:auto; margin-right:auto;}
+  .contact-links{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+  footer{text-align:center; padding:30px; font-family:var(--plex); font-size:0.72rem; color:var(--text-faint); border-top:1px solid var(--line);}
+
+  @media (max-width:840px){
+    .navlinks{display:none;}
+    .burger{display:block;}
+    .about-grid, .split{grid-template-columns:1fr;}
+    section{padding:80px 6vw;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Sana Fatima<span>.dev</span></div>
+  <div class="navlinks">
+    <a href="#about" data-i="1">about</a>
+    <a href="#education" data-i="2">education</a>
+    <a href="#skills" data-i="3">skills</a>
+    <a href="#projects" data-i="4">projects</a>
+    <a href="#experience" data-i="5">experience</a>
+    <a href="#contact" data-i="6">contact</a>
+  </div>
+  <div class="navstatus"><span class="dot"></span> AVAILABLE FOR INTERNSHIPS</div>
+  <button class="burger">☰</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="term-window">
+    <div class="term-bar">
+      <div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>
+      <div class="term-path">~/sana/profile.sh — running</div>
+    </div>
+    <div class="term-body">
+      <div class="term-line"><span class="prompt">$</span> whoami</div>
+      <div class="typed-name">SANA FATIMA</div>
+      <div class="role-line">AI &amp; Cybersecurity Explorer</div>
+      <div class="term-line"><span class="prompt">$</span> cat mission.txt</div>
+      <div class="term-line" style="color:var(--text); margin-top:8px; white-space:normal;">
+        BS Artificial Intelligence student building at the intersection of machine learning,
+        full-stack development, and offensive security. Learning by shipping — not just studying.
+      </div>
+      <div class="tags">
+        <span class="tag">Machine Learning</span>
+        <span class="tag">learing Ethical Hacking</span>
+        <span class="tag">Ai Automation</span>
+      </div>
+      <div class="status-line"><span class="dot" style="background:var(--cyan); box-shadow:0 0 8px var(--cyan);"></span> process: open_to_internships.exe — status 200</div>
+    </div>
+  </div>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">view_projects()</a>
+    <a href="#contact" class="btn btn-ghost">contact.init()</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="eyebrow">01 // about</div>
+  <h2>System Overview</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm a <strong>2nd-semester BS Artificial Intelligence</strong> student at Air University, Pakistan,
+      with a hands-on, project-first approach to learning. Instead of stopping at theory, I build —
+      ML pipelines, and working on full-stack web, and automation workflows — then break them, and fix them again.</p>
+      <p>My focus splits across three tracks: <strong>machine learning</strong> (scikit-learn, model
+      evaluation, deployment), <strong>full-stack development</strong> (the MERN stack — MongoDB, Express,
+      React, Node.js), and <strong>cybersecurity</strong>, where I'll work toward a career in
+      penetration testing and ethical hacking.</p>
+      
+    </div>
+    <div class="info-card">
+      <div class="info-row"><span>degree</span><span>BS Artificial Intelligence</span></div>
+      <div class="info-row"><span>institution</span><span>Air University, Pakistan</span></div>
+      <div class="info-row"><span>semester</span><span>2nd</span></div>
+      <div class="info-row"><span>roll_no</span><span>2501033</span></div>
+      <div class="info-row"><span>focus_track</span><span>AI/ML + Cybersecurity</span></div>
+      <div class="info-row"><span>status</span><span style="color:var(--green);">open_to_work</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="eyebrow">02 // education</div>
+  <h2>Academic Timeline</h2>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-year">2026 — PRESENT</div>
+      <div class="tl-title">BS Artificial Intelligence</div>
+      <div class="tl-detail">Air University, Pakistan — 2nd Semester, Roll No. 2501033</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">EARLIER</div>
+      <div class="tl-title">Intermediate / FSc — Pre-Medical</div>
+      <div class="tl-detail">Foundation coursework in biology and sciences prior to university</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="eyebrow">03 // skills</div>
+  <h2>Skills Dashboard</h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-head"><h4>Machine Learning</h4><span>92%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:92%;"></div></div>
+      <div class="skill-tags"><span>scikit-learn</span><span>Logistic Regression</span><span>Naive Bayes</span><span>Streamlit</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><h4>Full-Stack(ongoing) (MERN)</h4><span>80%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:80%;"></div></div>
+      <div class="skill-tags"><span>Node.js</span><span>Express</span><span>MongoDB</span><span>React</span><span>JWT Auth</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><h4>Front-End Dev</h4><span>85%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:85%;"></div></div>
+      <div class="skill-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>React</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><h4>Cybersecurity</h4><span>70%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:70%;"></div></div>
+      <div class="skill-tags"><span>CIA Triad</span><span>Threat Landscape</span><span>OSINT</span><span>Encryption</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><h4>Automation</h4><span>75%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:75%;"></div></div>
+      <div class="skill-tags"><span>n8n</span><span>Workflow Design</span><span>API Integration</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><h4>Deployment</h4><span>78%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:78%;"></div></div>
+      <div class="skill-tags"><span>GitHub Pages</span><span>Git</span><span>MongoDB Atlas</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="eyebrow">04 // projects</div>
+  <h2>Project Showcase</h2>
+  <div class="proj-grid">
+    <div class="proj-card">
+      <span class="proj-status status-live">Deployed</span>
+      <div class="proj-num">PRJ_01</div>
+      <div class="proj-title">QUANTORIA</div>
+      <div class="proj-desc">ML pipeline for student grade analysis — feature selection via chi-square
+      &amp; Random Forest, 92% accuracy Logistic Regression, 90% Naive Bayes, deployed on Streamlit
+      with a custom purple/black animated theme.</div>
+      <div class="proj-stack"><span>Python</span><span>scikit-learn</span><span>Streamlit</span></div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-status status-progress">In Progress</span>
+      <div class="proj-num">PRJ_02</div>
+      <div class="proj-title">MERN Marketplace</div>
+      <div class="proj-desc">Full-stack e-commerce marketplace built from scratch — JWT + bcrypt
+      authentication, product CRUD, MongoDB Atlas backend, React + Axios frontend.</div>
+      <div class="proj-stack"><span>MongoDB</span><span>Express</span><span>React</span><span>Node.js</span></div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-status status-live">Deployed</span>
+      <div class="proj-num">PRJ_03</div>
+      <div class="proj-title">Lumiere</div>
+      <div class="proj-desc">Front-end web project designed and deployed live on GitHub Pages,
+      built for a freelance client engagement.</div>
+      <div class="proj-stack"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-status status-live">Deployed</span>
+      <div class="proj-num">PRJ_04</div>
+      <div class="proj-title">NexCart</div>
+      <div class="proj-desc">E-commerce only front-end interface shipped and deployed on GitHub Pages,
+      focused on clean UX and responsive layout.</div>
+      <div class="proj-stack"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-status status-progress">Ongoing</span>
+      <div class="proj-num">PRJ_05</div>
+      <div class="proj-title">Hiring Automation Workflow</div>
+      <div class="proj-desc">End-to-end n8n automation connecting Google Forms, Sheets, and Gmail
+      to streamline candidate screening — fully tested.</div>
+      <div class="proj-stack"><span>n8n</span><span>Google APIs</span><span>Automation</span></div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-status status-live">Live</span>
+      <div class="proj-num">PRJ_06</div>
+      <div class="proj-title">Freelance Portfolio Site</div>
+      <div class="proj-desc">Personal AI-powered freelance portfolio, dark purple/black theme with
+      Space Grotesk &amp; Space Mono typography.</div>
+      <div class="proj-stack"><span>HTML</span><span>CSS</span><span>Design</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE + CERTS -->
+<section id="experience">
+  <div class="eyebrow">05 // experience &amp; credentials</div>
+  <h2>Career Log</h2>
+  <div class="split">
+    <div>
+      <div class="exp-item">
+        <h4>Freelance Front-End Developer</h4>
+        <div class="exp-sub">Fiverr — Independent Contractor</div>
+        <p>Delivering front-end web projects for clients — responsive builds, clean UI implementation,
+        and GitHub Pages deployment (Lumiere, NexCart and others).</p>
+      </div>
+    </div>
+    <div>
+      <div class="cert-item">
+        <div><h5>Google Cybersecurity Certificate</h5><div class="cert-org">Google Career Certificates</div></div>
+        <span class="badge badge-done">Completed</span>
+      </div>
+      <div class="cert-item">
+        <div><h5>IBM Introduction to Cybersecurity Careers</h5><div class="cert-org">IBM / Coursera</div></div>
+        <span class="badge badge-wip">In Progress</span>
+      </div>
+      <div class="cert-item">
+        <div><h5>90-Day Penetration Testing Roadmap</h5><div class="cert-org">Self-Directed Study</div></div>
+        <span class="badge badge-wip">Active</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-box">
+    <div class="eyebrow" style="justify-content:center;">06 // contact</div>
+    <h2>Let's Connect</h2>
+    <p>Open to internships, freelance collaborations, and conversations and projects about AI, ML, or cybersecurity.
+    Reach out below.</p>
+    <div class="contact-links">
+      <a href="mailto: sanafatima4410@gmail.com" class="btn btn-primary">email me</a>
+      <a href="https://www.linkedin.com/in/sana-fatima-197679381" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn</a>
+      <a href="https://github.com/SanaFatima99/" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
+      <a href="#" class="btn btn-ghost">Fiverr</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 sanafatima — built with HTML / CSS / JS — status: online</footer>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.skill-card, .proj-card, .tl-item, .exp-item, .cert-item, .info-card');
+  revealEls.forEach(el => { el.style.opacity = 0; el.style.transform = 'translateY(16px)'; el.style.transition = 'opacity .6s ease, transform .6s ease'; });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.style.opacity = 1;
+        e.target.style.transform = 'translateY(0)';
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el => io.observe(el));
+
+  // animate skill bars on view
+  const bars = document.querySelectorAll('.bar-fill');
+  bars.forEach(b => { b.dataset.w = b.style.width; b.style.width = '0%'; });
+  const barIo = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.style.transition = 'width 1.2s ease';
+        e.target.style.width = e.target.dataset.w;
+        barIo.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.4});
+  bars.forEach(b => barIo.observe(b));
+</script>
+</body>
+</html>
